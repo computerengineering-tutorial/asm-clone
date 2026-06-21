@@ -57,7 +57,7 @@ public final class TraceAnnotationVisitor extends AnnotationVisitor {
    * @param printer the printer to convert the visited annotation into text.
    */
   public TraceAnnotationVisitor(final AnnotationVisitor annotationVisitor, final Printer printer) {
-    super(/* latest api = */ Opcodes.ASM10, annotationVisitor);
+    super(/* latest */ Opcodes.ASM10, annotationVisitor);
     this.printer = printer;
   }
 

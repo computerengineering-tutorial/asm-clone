@@ -35,13 +35,14 @@ import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link FrameNode}.
  *
  * @author Eric Bruneton
  */
-class FrameNodeTest {
+class FrameNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {
@@ -57,10 +58,7 @@ class FrameNodeTest {
     assertEquals(List.of(stack), frameNode.stack);
     assertEquals(
         new HashSet<>(
-            List.of(
-                new NameAndType[] {
-                  new NameAndType("f", "I"), new NameAndType("g", "Ljava/lang/String;")
-                })),
+            List.of(new NameAndType("f", "I"), new NameAndType("g", "Ljava/lang/String;"))),
         frameNode.unsetFields);
   }
 

@@ -155,7 +155,7 @@ public class MethodNode extends MethodVisitor {
    * @throws IllegalStateException If a subclass calls this constructor.
    */
   public MethodNode() {
-    this(/* latest api = */ Opcodes.ASM10);
+    this(/* latest */ Opcodes.ASM10);
     if (getClass() != MethodNode.class) {
       throw new IllegalStateException();
     }
@@ -191,7 +191,7 @@ public class MethodNode extends MethodVisitor {
       final String descriptor,
       final String signature,
       final String[] exceptions) {
-    this(/* latest api = */ Opcodes.ASM10, access, name, descriptor, signature, exceptions);
+    this(/* latest */ Opcodes.ASM10, access, name, descriptor, signature, exceptions);
     if (getClass() != MethodNode.class) {
       throw new IllegalStateException();
     }
@@ -614,6 +614,8 @@ public class MethodNode extends MethodVisitor {
           if (isInterface != (insn.opcode == Opcodes.INVOKEINTERFACE)) {
             throw new UnsupportedClassVersionException();
           }
+        } else if (insn instanceof InvokeDynamicInsnNode) {
+          throw new UnsupportedClassVersionException();
         } else if (insn instanceof LdcInsnNode) {
           Object value = ((LdcInsnNode) insn).cst;
           if (value instanceof Handle

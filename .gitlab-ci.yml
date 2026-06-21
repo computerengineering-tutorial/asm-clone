@@ -1,4 +1,4 @@
-image: gradle:8.3-jdk11
+image: gradle:9.3.0-jdk17
 
 variables:
   # Set the location of the dependency cache to a local directory, so that it
@@ -17,7 +17,8 @@ build-job:
   script:
     - $GRADLE build
   artifacts:
-    untracked: true
+    paths:
+      - '**/build/'
     expire_in: 1 hour
 
 test-job:
@@ -25,7 +26,8 @@ test-job:
   script:
     - $GRADLE --info test jacocoTestCoverageVerification jacocoTestReport
   artifacts:
-    untracked: true
+    paths:
+      - '**/build/'
     expire_in: 1 hour
 
 deploy-job:
@@ -39,4 +41,3 @@ sonar-job:
   allow_failure: true
   script:
     - if [ $SONAR_LOGIN ]; then $GRADLE --info -Dorg.gradle.jvmargs='-XX:MetaspaceSize=1024M -XX:MaxMetaspaceSize=1024M' sonar -Dsonar.host.url=$SONAR -Dsonar.token=${SONAR_LOGIN}; fi
-

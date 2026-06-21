@@ -51,7 +51,7 @@ public class FieldRemapper extends FieldVisitor {
    * @param remapper the remapper to use to remap the types in the visited field.
    */
   public FieldRemapper(final FieldVisitor fieldVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM10, fieldVisitor, remapper);
+    this(/* latest */ Opcodes.ASM10, fieldVisitor, remapper);
   }
 
   /**
@@ -94,7 +94,7 @@ public class FieldRemapper extends FieldVisitor {
    * @return the newly created remapper.
    * @deprecated use {@link #createAnnotationRemapper(String, AnnotationVisitor)} instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   protected AnnotationVisitor createAnnotationRemapper(final AnnotationVisitor annotationVisitor) {
     return new AnnotationRemapper(api, /* descriptor= */ null, annotationVisitor, remapper);
   }

@@ -36,13 +36,14 @@ import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.AnnotationVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link AnnotationNode}.
  *
  * @author Eric Bruneton
  */
-class AnnotationNodeTest {
+class AnnotationNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {

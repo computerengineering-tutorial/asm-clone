@@ -43,13 +43,14 @@ import org.objectweb.asm.MethodVisitor;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
 import org.objectweb.asm.TypeReference;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckMethodAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckMethodAdapterTest implements Opcodes {
+class CheckMethodAdapterTest extends AsmTest implements Opcodes {
 
   private final CheckMethodAdapter checkMethodAdapter = new CheckMethodAdapter(null);
 
@@ -124,7 +125,7 @@ class CheckMethodAdapterTest implements Opcodes {
     CheckMethodAdapter checkAbstractMethodAdapter =
         new CheckMethodAdapter(Opcodes.ACC_ABSTRACT, "m", "()V", null, Map.of());
 
-    Executable visitCode = () -> checkAbstractMethodAdapter.visitCode();
+    Executable visitCode = checkAbstractMethodAdapter::visitCode;
 
     Exception exception = assertThrows(UnsupportedOperationException.class, visitCode);
     assertEquals("Abstract methods cannot have code", exception.getMessage());
@@ -1163,7 +1164,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(0, 0);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitEnd);
     assertTrue(
@@ -1190,7 +1191,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(0, 2);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     assertDoesNotThrow(visitEnd);
   }
@@ -1211,7 +1212,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(0, 2);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     assertDoesNotThrow(visitEnd);
   }
@@ -1232,7 +1233,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(0, 2);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitEnd);
     assertTrue(
@@ -1261,7 +1262,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(1, 2);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     assertDoesNotThrow(visitEnd);
   }
@@ -1286,7 +1287,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(1, 2);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitEnd);
     assertTrue(
@@ -1304,7 +1305,7 @@ class CheckMethodAdapterTest implements Opcodes {
     dataFlowCheckMethodAdapter.visitInsn(IRETURN);
     dataFlowCheckMethodAdapter.visitMaxs(1, 2);
 
-    Executable visitEnd = () -> dataFlowCheckMethodAdapter.visitEnd();
+    Executable visitEnd = dataFlowCheckMethodAdapter::visitEnd;
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitEnd);
     assertTrue(

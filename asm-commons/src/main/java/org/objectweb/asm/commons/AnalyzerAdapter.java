@@ -125,7 +125,7 @@ public class AnalyzerAdapter extends MethodVisitor {
    * @deprecated use {@link #AnalyzerAdapter(String, Set, int, String, String, MethodVisitor)}
    *     instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   public AnalyzerAdapter(
       final String owner,
       final int access,
@@ -158,7 +158,7 @@ public class AnalyzerAdapter extends MethodVisitor {
       final String descriptor,
       final MethodVisitor methodVisitor) {
     this(
-        /* latest api = */ Opcodes.ASM10,
+        /* latest */ Opcodes.ASM10,
         owner,
         strictInitFields,
         access,
@@ -184,7 +184,7 @@ public class AnalyzerAdapter extends MethodVisitor {
    * @deprecated use {@link #AnalyzerAdapter(String, Set, int, String, String, MethodVisitor)}
    *     instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   protected AnalyzerAdapter(
       final int api,
       final String owner,

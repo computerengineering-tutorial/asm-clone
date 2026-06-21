@@ -97,12 +97,7 @@ public class SimpleVerifier extends BasicVerifier {
       final Type currentSuperClass,
       final List<Type> currentClassInterfaces,
       final boolean isInterface) {
-    this(
-        /* latest api = */ ASM10,
-        currentClass,
-        currentSuperClass,
-        currentClassInterfaces,
-        isInterface);
+    this(/* latest */ ASM10, currentClass, currentSuperClass, currentClassInterfaces, isInterface);
     if (getClass() != SimpleVerifier.class) {
       throw new IllegalStateException();
     }

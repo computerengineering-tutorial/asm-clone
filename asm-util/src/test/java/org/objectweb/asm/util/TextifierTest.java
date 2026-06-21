@@ -44,7 +44,9 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.ClassReader;
+import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.test.AsmTest;
+import org.objectweb.asm.test.AsmTest.PrecompiledClass;
 
 /**
  * Unit tests for {@link Textifier}.
@@ -70,12 +72,16 @@ class TextifierTest extends AsmTest {
    * @throws IOException if the expected text can't be read from disk.
    */
   @ParameterizedTest
-  @MethodSource(ALL_CLASSES_AND_LATEST_API)
+  @MethodSource(ALL_CLASSES_AND_ALL_APIS)
   void testTextify_precompiledClass(final PrecompiledClass classParameter, final Api apiParameter)
       throws IOException {
     byte[] classFile = classParameter.getBytes();
     StringWriter output = new StringWriter();
     assumeTrue(classFile.length < 32768);
+    assumeTrue(
+        (classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
+                && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES)
+            || apiParameter.value() >= Opcodes.ASM10);
 
     new ClassReader(classFile)
         .accept(

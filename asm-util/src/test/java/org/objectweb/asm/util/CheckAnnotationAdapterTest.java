@@ -33,13 +33,14 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckAnnotationAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckAnnotationAdapterTest {
+class CheckAnnotationAdapterTest extends AsmTest {
 
   @Test
   void testVisit_illegalAnnotationName() {

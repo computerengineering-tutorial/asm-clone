@@ -71,13 +71,7 @@ public class TryCatchBlockSorter extends MethodNode {
       final String signature,
       final String[] exceptions) {
     this(
-        /* latest api = */ Opcodes.ASM10,
-        methodVisitor,
-        access,
-        name,
-        descriptor,
-        signature,
-        exceptions);
+        /* latest */ Opcodes.ASM10, methodVisitor, access, name, descriptor, signature, exceptions);
     if (getClass() != TryCatchBlockSorter.class) {
       throw new IllegalStateException();
     }

@@ -92,12 +92,12 @@ abstract class Symbol {
   /** The tag value of CONSTANT_Package_info JVMS structures. */
   static final int CONSTANT_PACKAGE_TAG = 20;
 
-  // Tag values for the BootstrapMethods attribute entries (ASM specific tags).
+  // Tag values for the BootstrapMethods attribute entries (ASM specific tag).
 
   /** The tag value of the BootstrapMethods attribute entries. */
   static final int BOOTSTRAP_METHOD_TAG = 64;
 
-  // Tag values for the strict init field table entries (ASM specific tags).
+  // Tag values for the strict init field table entries (ASM specific tag).
 
   /**
    * The tag value of entries containing the name and descriptor of non static {@link

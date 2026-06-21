@@ -39,6 +39,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.Label;
 import org.objectweb.asm.Opcodes;
 import org.objectweb.asm.Type;
+import org.objectweb.asm.test.AsmTest;
 import org.objectweb.asm.tree.AbstractInsnNode;
 import org.objectweb.asm.tree.MethodNode;
 
@@ -47,7 +48,7 @@ import org.objectweb.asm.tree.MethodNode;
  *
  * @author Eric Bruneton
  */
-class AnalyzerTest {
+class AnalyzerTest extends AsmTest {
 
   private static final String CLASS_NAME = "C";
 

@@ -56,7 +56,7 @@ public class MethodRemapper extends MethodVisitor {
    * @param remapper the remapper to use to remap the types in the visited method.
    * @deprecated use {@link #MethodRemapper(String, MethodVisitor, Remapper)} instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   public MethodRemapper(final MethodVisitor methodVisitor, final Remapper remapper) {
     this(null, methodVisitor, remapper);
   }
@@ -72,7 +72,7 @@ public class MethodRemapper extends MethodVisitor {
    */
   public MethodRemapper(
       final String owner, final MethodVisitor methodVisitor, final Remapper remapper) {
-    this(/* latest api = */ Opcodes.ASM10, owner, methodVisitor, remapper);
+    this(/* latest */ Opcodes.ASM10, owner, methodVisitor, remapper);
   }
 
   /**
@@ -84,7 +84,7 @@ public class MethodRemapper extends MethodVisitor {
    * @param remapper the remapper to use to remap the types in the visited method.
    * @deprecated use {@link #MethodRemapper(int, String, MethodVisitor, Remapper)} instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   protected MethodRemapper(
       final int api, final MethodVisitor methodVisitor, final Remapper remapper) {
     this(api, null, methodVisitor, remapper);
@@ -233,17 +233,26 @@ public class MethodRemapper extends MethodVisitor {
   }
 
   @Override
+  @SuppressWarnings("deprecation")
   public void visitInvokeDynamicInsn(
       final String name,
       final String descriptor,
       final Handle bootstrapMethodHandle,
       final Object... bootstrapMethodArguments) {
+    String remappedName;
+    if (remapper.api == 0) {
+      remappedName = remapper.mapInvokeDynamicMethodName(name, descriptor);
+    } else {
+      remappedName =
+          remapper.mapInvokeDynamicMethodName(
+              name, descriptor, bootstrapMethodHandle, bootstrapMethodArguments);
+    }
     Object[] remappedBootstrapMethodArguments = new Object[bootstrapMethodArguments.length];
     for (int i = 0; i < bootstrapMethodArguments.length; ++i) {
       remappedBootstrapMethodArguments[i] = remapper.mapValue(bootstrapMethodArguments[i]);
     }
     super.visitInvokeDynamicInsn(
-        remapper.mapInvokeDynamicMethodName(name, descriptor),
+        remappedName,
         remapper.mapMethodDesc(descriptor),
         (Handle) remapper.mapValue(bootstrapMethodHandle),
         remappedBootstrapMethodArguments);
@@ -332,7 +341,7 @@ public class MethodRemapper extends MethodVisitor {
    * @return the newly created remapper.
    * @deprecated use {@link #createAnnotationRemapper(String, AnnotationVisitor)} instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   protected AnnotationVisitor createAnnotationRemapper(final AnnotationVisitor annotationVisitor) {
     return new AnnotationRemapper(api, /* descriptor= */ null, annotationVisitor, remapper);
   }

@@ -30,13 +30,14 @@ package org.objectweb.asm.tree;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link MultiANewArrayInsnNode}.
  *
  * @author Eric Bruneton
  */
-class MultiANewArrayInsnNodeTest {
+class MultiANewArrayInsnNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {

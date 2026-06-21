@@ -31,13 +31,14 @@ import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link JumpInsnNode}.
  *
  * @author Eric Bruneton
  */
-class JumpInsnNodeTest {
+class JumpInsnNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {

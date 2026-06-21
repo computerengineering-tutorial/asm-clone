@@ -679,7 +679,7 @@ class MethodVisitorTest extends AsmTest {
 
   /**
    * An ASM4 {@link MethodVisitor} which overrides the ASM4 visitMethodInsn method, by adding "v4"
-   * at the end of method names and by logging the instruction.
+   * at the end of method names and by duplicating the instruction.
    */
   private static class MethodVisitor4Override extends MethodVisitor {
 
@@ -690,7 +690,7 @@ class MethodVisitorTest extends AsmTest {
       this.log = log;
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = false)
     @Override
     public void visitMethodInsn(
         final int opcode, final String owner, final String name, final String descriptor) {
@@ -748,7 +748,7 @@ class MethodVisitorTest extends AsmTest {
       this.log = log;
     }
 
-    @Deprecated
+    @Deprecated(forRemoval = false)
     @Override
     public void visitFrame(
         final int type,
