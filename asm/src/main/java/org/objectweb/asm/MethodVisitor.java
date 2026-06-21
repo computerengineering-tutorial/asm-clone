@@ -282,7 +282,7 @@ public abstract class MethodVisitor {
    *
    * @param type the type of this stack map frame. Must be {@link Opcodes#F_NEW} for expanded
    *     frames, or {@link Opcodes#F_FULL}, {@link Opcodes#F_APPEND}, {@link Opcodes#F_CHOP}, {@link
-   *     Opcodes#F_SAME}, or {@link Opcodes#F_SAME1} for compressed frames.
+   *     Opcodes#F_SAME} or {@link Opcodes#F_APPEND}, {@link Opcodes#F_SAME1} for compressed frames.
    * @param numLocal the number of local variables in the visited frame. Long and double values
    *     count for one variable.
    * @param local the local variable types in this frame. This array must not be modified. Primitive
@@ -301,7 +301,7 @@ public abstract class MethodVisitor {
    *     is silently ignored).
    * @deprecated use {@link #visitFrame(int, int, Object[], int, Object[], String[])} instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   public void visitFrame(
       final int type,
       final int numLocal,
@@ -381,7 +381,7 @@ public abstract class MethodVisitor {
    *
    * @param type the type of this stack map frame. Must be {@link Opcodes#F_NEW} for expanded
    *     frames, or {@link Opcodes#F_FULL}, {@link Opcodes#F_APPEND}, {@link Opcodes#F_CHOP}, {@link
-   *     Opcodes#F_SAME}, or {@link Opcodes#F_SAME1} for compressed frames.
+   *     Opcodes#F_SAME} or {@link Opcodes#F_APPEND}, {@link Opcodes#F_SAME1} for compressed frames.
    * @param numLocal the number of local variables in the visited frame. Long and double values
    *     count for one variable.
    * @param local the local variable types in this frame. This array must not be modified. Primitive
@@ -524,7 +524,7 @@ public abstract class MethodVisitor {
    * @param descriptor the method's descriptor (see {@link Type}).
    * @deprecated use {@link #visitMethodInsn(int, String, String, String, boolean)} instead.
    */
-  @Deprecated
+  @Deprecated(forRemoval = false)
   public void visitMethodInsn(
       final int opcode, final String owner, final String name, final String descriptor) {
     int opcodeAndSource = opcode | (api < Opcodes.ASM5 ? Opcodes.SOURCE_DEPRECATED : 0);

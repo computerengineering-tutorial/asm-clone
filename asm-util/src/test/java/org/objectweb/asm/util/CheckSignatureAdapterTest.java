@@ -38,13 +38,14 @@ import org.junit.jupiter.params.provider.MethodSource;
 import org.objectweb.asm.signature.SignatureReader;
 import org.objectweb.asm.signature.SignatureVisitor;
 import org.objectweb.asm.signature.SignatureWriter;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link CheckSignatureAdapter}.
  *
  * @author Eric Bruneton
  */
-class CheckSignatureAdapterTest {
+class CheckSignatureAdapterTest extends AsmTest {
 
   @Test
   void testVisitFormalTypeParameter_classSignature_illegalState() {
@@ -72,7 +73,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitClassBound = () -> checkSignatureAdapter.visitClassBound();
+    Executable visitClassBound = checkSignatureAdapter::visitClassBound;
 
     assertThrows(IllegalStateException.class, visitClassBound);
   }
@@ -82,7 +83,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.TYPE_SIGNATURE, null);
 
-    Executable visitClassBound = () -> checkSignatureAdapter.visitClassBound();
+    Executable visitClassBound = checkSignatureAdapter::visitClassBound;
 
     assertThrows(IllegalStateException.class, visitClassBound);
   }
@@ -92,7 +93,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitInterfaceBound = () -> checkSignatureAdapter.visitInterfaceBound();
+    Executable visitInterfaceBound = checkSignatureAdapter::visitInterfaceBound;
 
     assertThrows(IllegalStateException.class, visitInterfaceBound);
   }
@@ -102,7 +103,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.TYPE_SIGNATURE, null);
 
-    Executable visitInterfaceBound = () -> checkSignatureAdapter.visitInterfaceBound();
+    Executable visitInterfaceBound = checkSignatureAdapter::visitInterfaceBound;
 
     assertThrows(IllegalStateException.class, visitInterfaceBound);
   }
@@ -113,7 +114,7 @@ class CheckSignatureAdapterTest {
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
     checkSignatureAdapter.visitSuperclass();
 
-    Executable visitSuperClass = () -> checkSignatureAdapter.visitSuperclass();
+    Executable visitSuperClass = checkSignatureAdapter::visitSuperclass;
 
     assertThrows(IllegalStateException.class, visitSuperClass);
   }
@@ -123,7 +124,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.METHOD_SIGNATURE, null);
 
-    Executable visitSuperClass = () -> checkSignatureAdapter.visitSuperclass();
+    Executable visitSuperClass = checkSignatureAdapter::visitSuperclass;
 
     assertThrows(IllegalStateException.class, visitSuperClass);
   }
@@ -133,7 +134,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitInterface = () -> checkSignatureAdapter.visitInterface();
+    Executable visitInterface = checkSignatureAdapter::visitInterface;
 
     assertThrows(IllegalStateException.class, visitInterface);
   }
@@ -143,7 +144,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.METHOD_SIGNATURE, null);
 
-    Executable visitInterface = () -> checkSignatureAdapter.visitInterface();
+    Executable visitInterface = checkSignatureAdapter::visitInterface;
 
     assertThrows(IllegalStateException.class, visitInterface);
   }
@@ -153,7 +154,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitParameterType = () -> checkSignatureAdapter.visitParameterType();
+    Executable visitParameterType = checkSignatureAdapter::visitParameterType;
 
     assertThrows(IllegalStateException.class, visitParameterType);
   }
@@ -164,7 +165,7 @@ class CheckSignatureAdapterTest {
         new CheckSignatureAdapter(CheckSignatureAdapter.METHOD_SIGNATURE, null);
     checkSignatureAdapter.visitReturnType();
 
-    Executable visitParameterType = () -> checkSignatureAdapter.visitParameterType();
+    Executable visitParameterType = checkSignatureAdapter::visitParameterType;
 
     assertThrows(IllegalStateException.class, visitParameterType);
   }
@@ -174,7 +175,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitReturnType = () -> checkSignatureAdapter.visitReturnType();
+    Executable visitReturnType = checkSignatureAdapter::visitReturnType;
 
     assertThrows(IllegalStateException.class, visitReturnType);
   }
@@ -185,7 +186,7 @@ class CheckSignatureAdapterTest {
         new CheckSignatureAdapter(CheckSignatureAdapter.METHOD_SIGNATURE, null);
     checkSignatureAdapter.visitReturnType();
 
-    Executable visitReturnType = () -> checkSignatureAdapter.visitReturnType();
+    Executable visitReturnType = checkSignatureAdapter::visitReturnType;
 
     assertThrows(IllegalStateException.class, visitReturnType);
   }
@@ -195,7 +196,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitExceptionType = () -> checkSignatureAdapter.visitExceptionType();
+    Executable visitExceptionType = checkSignatureAdapter::visitExceptionType;
 
     assertThrows(IllegalStateException.class, visitExceptionType);
   }
@@ -205,7 +206,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.METHOD_SIGNATURE, null);
 
-    Executable visitExceptionType = () -> checkSignatureAdapter.visitExceptionType();
+    Executable visitExceptionType = checkSignatureAdapter::visitExceptionType;
 
     assertThrows(IllegalStateException.class, visitExceptionType);
   }
@@ -313,7 +314,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.CLASS_SIGNATURE, null);
 
-    Executable visitArrayType = () -> checkSignatureAdapter.visitArrayType();
+    Executable visitArrayType = checkSignatureAdapter::visitArrayType;
 
     assertThrows(IllegalStateException.class, visitArrayType);
   }
@@ -324,7 +325,7 @@ class CheckSignatureAdapterTest {
         new CheckSignatureAdapter(CheckSignatureAdapter.TYPE_SIGNATURE, null);
     checkSignatureAdapter.visitArrayType();
 
-    Executable visitArrayType = () -> checkSignatureAdapter.visitArrayType();
+    Executable visitArrayType = checkSignatureAdapter::visitArrayType;
 
     assertThrows(IllegalStateException.class, visitArrayType);
   }
@@ -410,7 +411,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.TYPE_SIGNATURE, null);
 
-    Executable visitTypeArgument = () -> checkSignatureAdapter.visitTypeArgument();
+    Executable visitTypeArgument = checkSignatureAdapter::visitTypeArgument;
 
     assertThrows(IllegalStateException.class, visitTypeArgument);
   }
@@ -442,7 +443,7 @@ class CheckSignatureAdapterTest {
     CheckSignatureAdapter checkSignatureAdapter =
         new CheckSignatureAdapter(CheckSignatureAdapter.TYPE_SIGNATURE, null);
 
-    Executable visitEnd = () -> checkSignatureAdapter.visitEnd();
+    Executable visitEnd = checkSignatureAdapter::visitEnd;
 
     assertThrows(IllegalStateException.class, visitEnd);
   }

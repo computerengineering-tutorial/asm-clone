@@ -154,6 +154,7 @@ public abstract class AsmTest {
     JDK8_ALL_FRAMES("jdk8.AllFrames", JdkVersion.JDK8),
     JDK8_ALL_INSTRUCTIONS("jdk8.AllInstructions", JdkVersion.JDK8),
     JDK8_ALL_STRUCTURES("jdk8.AllStructures", JdkVersion.JDK8),
+    JDK8_ALL_LAMBDAS("jdk8.AllLambdas", JdkVersion.JDK8),
     JDK8_ANONYMOUS_INNER_CLASS("jdk8.AllStructures$1", JdkVersion.JDK8),
     JDK8_ARTIFICIAL_STRUCTURES("jdk8.Artificial$()$Structures", JdkVersion.JDK8),
     JDK8_INNER_CLASS("jdk8.AllStructures$InnerClass", JdkVersion.JDK8),
@@ -324,8 +325,8 @@ public abstract class AsmTest {
     /**
      * Returns the int value of this version, as expected by ASM.
      *
-     * @return one of the ASM4, ASM5, ASM6, ASM7, ASM8 or ASM9 constants from the ASM Opcodes
-     *     interface.
+     * @return one of the ASM4, ASM5, ASM6, ASM7, ASM8, ASM9, or ASM10 constants from the ASM
+     *     Opcodes interface.
      */
     public int value() {
       return value;
@@ -334,7 +335,7 @@ public abstract class AsmTest {
     /**
      * Returns a human readable symbol corresponding to this version.
      *
-     * @return one of "ASM4", "ASM5", "ASM6" "ASM7", "ASM8" or "ASM9".
+     * @return one of "ASM4", "ASM5", "ASM6" "ASM7", "ASM8", "ASM9" or "ASM10".
      */
     @Override
     public String toString() {
@@ -359,7 +360,7 @@ public abstract class AsmTest {
    * with {@code @MethodSource("allClassesAndLatestApi")} will be executed on all the precompiled
    * classes, with the latest api.
    *
-   * @return all the possible (precompiledClass, ASM9) pairs, for all the precompiled classes.
+   * @return all the possible (precompiledClass, ASM10) pairs, for all the precompiled classes.
    */
   public static Stream<Arguments> allClassesAndLatestApi() {
     return classesAndApis(Api.ASM10);

@@ -100,13 +100,7 @@ public class JSRInlinerAdapter extends MethodNode implements Opcodes {
       final String signature,
       final String[] exceptions) {
     this(
-        /* latest api = */ Opcodes.ASM10,
-        methodVisitor,
-        access,
-        name,
-        descriptor,
-        signature,
-        exceptions);
+        /* latest */ Opcodes.ASM10, methodVisitor, access, name, descriptor, signature, exceptions);
     if (getClass() != JSRInlinerAdapter.class) {
       throw new IllegalStateException();
     }

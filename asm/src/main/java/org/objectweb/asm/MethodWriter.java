@@ -599,7 +599,7 @@ final class MethodWriter extends MethodVisitor {
       final String signature,
       final String[] exceptions,
       final int compute) {
-    super(/* latest api = */ Opcodes.ASM10);
+    super(/* latest */ Opcodes.ASM10);
     this.symbolTable = symbolTable;
     int flags = 0;
     if ("<init>".equals(name)) {
@@ -1881,11 +1881,11 @@ final class MethodWriter extends MethodVisitor {
    * Sets an abstract type or a strict init field index in {@link #currentFrame}.
    *
    * @param frameIndex the index of the element to be set in {@link #currentFrame}.
-   * @param value either an abstract type or an index in the strict init field table of the {@link
-   *     SymbolTable}.
+   * @param abstractType either an abstract type or an index in the strict init field table of the
+   *     {@link SymbolTable}.
    */
-  void visitFrameValue(final int frameIndex, final int value) {
-    currentFrame[frameIndex] = value;
+  void visitAbstractType(final int frameIndex, final int abstractType) {
+    currentFrame[frameIndex] = abstractType;
   }
 
   /**

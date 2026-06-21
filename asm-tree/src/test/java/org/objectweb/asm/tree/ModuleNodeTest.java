@@ -35,13 +35,14 @@ import org.junit.jupiter.api.function.Executable;
 import org.objectweb.asm.ClassVisitor;
 import org.objectweb.asm.ModuleVisitor;
 import org.objectweb.asm.Opcodes;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link ModuleNode}.
  *
  * @author Eric Bruneton
  */
-class ModuleNodeTest {
+class ModuleNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {

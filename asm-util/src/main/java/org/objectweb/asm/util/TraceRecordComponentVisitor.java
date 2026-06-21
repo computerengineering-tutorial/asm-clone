@@ -62,7 +62,7 @@ public final class TraceRecordComponentVisitor extends RecordComponentVisitor {
    */
   public TraceRecordComponentVisitor(
       final RecordComponentVisitor recordComponentVisitor, final Printer printer) {
-    super(/* latest api ='*/ Opcodes.ASM10, recordComponentVisitor);
+    super(/* latest */ Opcodes.ASM10, recordComponentVisitor);
     this.printer = printer;
   }
 

@@ -52,7 +52,7 @@ public class CheckAnnotationAdapter extends AnnotationVisitor {
   }
 
   CheckAnnotationAdapter(final AnnotationVisitor annotationVisitor, final boolean useNamedValues) {
-    super(/* latest api = */ Opcodes.ASM10, annotationVisitor);
+    super(/* latest */ Opcodes.ASM10, annotationVisitor);
     this.useNamedValue = useNamedValues;
   }
 

@@ -32,13 +32,14 @@ import static org.junit.jupiter.api.Assertions.assertNotNull;
 
 import org.junit.jupiter.api.Test;
 import org.objectweb.asm.Label;
+import org.objectweb.asm.test.AsmTest;
 
 /**
  * Unit tests for {@link LabelNode}.
  *
  * @author Eric Bruneton
  */
-class LabelNodeTest {
+class LabelNodeTest extends AsmTest {
 
   @Test
   void testConstructor() {

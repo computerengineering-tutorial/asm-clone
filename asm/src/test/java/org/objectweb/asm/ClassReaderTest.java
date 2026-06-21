@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.Base64;
 import java.util.concurrent.atomic.AtomicInteger;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -356,9 +357,10 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
     // jdk8.ArtificialStructures contains structures which require ASM5, but only inside the method
     // code. Here we skip the code, so this class can be read with ASM4. Likewise for
-    // jdk11.AllInstructions, jdk27.SmallFrames, and jdk27.LargeFrames.
+    // jdk8.AllLambdas, jdk11.AllInstructions, jdk27.SmallFrames, and jdk27.LargeFrames.
     if (classParameter.isMoreRecentThan(apiParameter)
         && classParameter != PrecompiledClass.JDK8_ARTIFICIAL_STRUCTURES
+        && classParameter != PrecompiledClass.JDK8_ALL_LAMBDAS
         && classParameter != PrecompiledClass.JDK11_ALL_INSTRUCTIONS
         && classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
         && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES) {
@@ -424,13 +426,19 @@ class ClassReaderTest extends AsmTest implements Opcodes {
           }
 
           @Override
-          public void visitNestHost(final String nestHost) {}
+          public void visitNestHost(final String nestHost) {
+            // Skip nest host.
+          }
 
           @Override
-          public void visitNestMember(final String nestMember) {}
+          public void visitNestMember(final String nestMember) {
+            // Skip nest member.
+          }
 
           @Override
-          public void visitPermittedSubclass(final String permittedSubclass) {}
+          public void visitPermittedSubclass(final String permittedSubclass) {
+            // Skip permitted subclass.
+          }
         };
 
     Executable accept = () -> classReader.accept(classVisitor, 0);
@@ -634,6 +642,18 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     classReader.accept(readVersionVisitor, 0);
 
     assertEquals(Opcodes.V_PREVIEW, classVersion.get() & Opcodes.V_PREVIEW);
+  }
+
+  @Test
+  void testAccept_invalidCustomAttribute() {
+    byte[] input = Base64.getDecoder().decode("IftdBAAAAAAAAgEAAAD/AAAAAAAAAAAAAAIBAAF/////");
+    ClassReader reader = new ClassReader(input);
+    ClassVisitor noOpVisitor = new ClassVisitor(Opcodes.ASM10) {};
+
+    Executable accept = () -> reader.accept(noOpVisitor, ClassReader.EXPAND_FRAMES);
+
+    Exception exception = assertThrows(IllegalArgumentException.class, accept);
+    assertEquals(exception.getMessage(), "Invalid attribute length");
   }
 
   private static class EmptyClassVisitor extends ClassVisitor {

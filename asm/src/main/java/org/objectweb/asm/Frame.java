@@ -614,7 +614,8 @@ class Frame {
       return outputStack[--outputStackTop];
     } else {
       // If the output frame stack is empty, pop from the input stack.
-      return STACK_KIND | -(--outputStackStart);
+      --outputStackStart;
+      return STACK_KIND | -outputStackStart;
     }
   }
 
@@ -1213,10 +1214,9 @@ class Frame {
    * @param symbolTable the type table to use to lookup and store type {@link Symbol}.
    * @param dstFrame the {@link Frame} whose input frame must be updated. This should be the frame
    *     of a successor, in the control flow graph, of the basic block corresponding to this frame.
-   * @param catchTypeIndex if <code>dstFrame</code> corresponds to an exception handler basic block,
-   *     the type table index of the caught exception type, otherwise 0.
-   * @return {@literal true} if the input frame of <code>dstFrame</code> has been changed by this
-   *     operation.
+   * @param catchTypeIndex if 'frame' corresponds to an exception handler basic block, the type
+   *     table index of the caught exception type, otherwise 0.
+   * @return {@literal true} if the input frame of 'frame' has been changed by this operation.
    */
   final boolean merge(
       final SymbolTable symbolTable, final Frame dstFrame, final int catchTypeIndex) {
@@ -1409,7 +1409,7 @@ class Frame {
 
   /**
    * Makes the given {@link MethodWriter} visit the input frame of this {@link Frame}. The visit is
-   * done with the {@link MethodWriter#visitFrameStart}, {@link MethodWriter#visitFrameValue} and
+   * done with the {@link MethodWriter#visitFrameStart}, {@link MethodWriter#visitAbstractType} and
    * {@link MethodWriter#visitFrameEnd} methods.
    *
    * @param methodWriter the {@link MethodWriter} that should visit the input frame of this {@link
@@ -1455,13 +1455,13 @@ class Frame {
     while (numLocal-- > 0) {
       int localType = localTypes[i];
       i += (localType == LONG || localType == DOUBLE) ? 2 : 1;
-      methodWriter.visitFrameValue(frameIndex++, localType);
+      methodWriter.visitAbstractType(frameIndex++, localType);
     }
     i = 0;
     while (numStack-- > 0) {
       int stackType = stackTypes[i];
       i += (stackType == LONG || stackType == DOUBLE) ? 2 : 1;
-      methodWriter.visitFrameValue(frameIndex++, stackType);
+      methodWriter.visitAbstractType(frameIndex++, stackType);
     }
     if (unsetFields != null && numUnsetFields > 0) {
       unsetFields.visitInputUnsetFields(methodWriter, frameIndex);
@@ -1688,8 +1688,8 @@ class Frame {
     }
 
     /**
-     * Calls {@link MethodWriter#visitFrameValue} with the index of each strict init field which is
-     * unset at the beginning of the basic block corresponding to the owner {@link Frame} of this
+     * Calls {@link MethodWriter#visitAbstractType} with the index of each strict init field which
+     * is unset at the beginning of the basic block corresponding to the owner {@link Frame} of this
      * {@link UnsetFields}. This should only be called if {@link #getNumInputUnsetFields} is non
      * zero.
      *
@@ -1703,7 +1703,7 @@ class Frame {
         long bits = inputUnsetFields[i];
         for (int j = 0; j < 64; ++j) {
           if ((bits & (1L << j)) != 0) {
-            methodWriter.visitFrameValue(index++, i * 64 + j);
+            methodWriter.visitAbstractType(index++, i * 64 + j);
           }
         }
       }
