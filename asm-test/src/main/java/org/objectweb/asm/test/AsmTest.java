@@ -103,7 +103,7 @@ public abstract class AsmTest {
     JDK11(11, Api.ASM7),
     JDK14(14, Api.ASM8),
     JDK15(15, Api.ASM9),
-    JDK27(27, Api.ASM10);
+    JDK28(28, Api.ASM10);
 
     private final int majorVersion;
     private final Api minimumApi;
@@ -166,8 +166,8 @@ public abstract class AsmTest {
     JDK14_ALL_STRUCTURES_RECORD("jdk14.AllStructures$RecordSubType", JdkVersion.JDK14, true),
     JDK14_ALL_STRUCTURES_EMPTY_RECORD("jdk14.AllStructures$EmptyRecord", JdkVersion.JDK14, true),
     JDK15_ALL_STRUCTURES("jdk15.AllStructures", JdkVersion.JDK15, true),
-    JDK27_SMALL_FRAMES("jdk27.SmallFrames", JdkVersion.JDK27),
-    JDK27_LARGE_FRAMES("jdk27.LargeFrames", JdkVersion.JDK27);
+    JDK28_SMALL_FRAMES("jdk28.SmallFrames", JdkVersion.JDK28),
+    JDK28_LARGE_FRAMES("jdk28.LargeFrames", JdkVersion.JDK28);
 
     private final String name;
     private final JdkVersion jdkVersion;
