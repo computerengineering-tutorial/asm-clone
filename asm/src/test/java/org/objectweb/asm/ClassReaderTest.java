@@ -332,12 +332,12 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
     Executable accept = () -> classReader.accept(classVisitor, ClassReader.SKIP_FRAMES);
 
-    // jdk27.SmallFrames and jdk27.LargeFrames contain structures which require ASM10, but only
+    // jdk28.SmallFrames and jdk28.LargeFrames contain structures which require ASM10, but only
     // inside stack map frames code. Here we skip them, so these classes can be read with ASM9 or
     // less.
     if (classParameter.isMoreRecentThan(apiParameter)
-        && classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
-        && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES) {
+        && classParameter != PrecompiledClass.JDK28_SMALL_FRAMES
+        && classParameter != PrecompiledClass.JDK28_LARGE_FRAMES) {
       Exception exception = assertThrows(UnsupportedOperationException.class, accept);
       assertTrue(exception.getMessage().matches(UNSUPPORTED_OPERATION_MESSAGE_PATTERN));
     } else {
@@ -357,13 +357,13 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
     // jdk8.ArtificialStructures contains structures which require ASM5, but only inside the method
     // code. Here we skip the code, so this class can be read with ASM4. Likewise for
-    // jdk8.AllLambdas, jdk11.AllInstructions, jdk27.SmallFrames, and jdk27.LargeFrames.
+    // jdk8.AllLambdas, jdk11.AllInstructions, jdk28.SmallFrames, and jdk28.LargeFrames.
     if (classParameter.isMoreRecentThan(apiParameter)
         && classParameter != PrecompiledClass.JDK8_ARTIFICIAL_STRUCTURES
         && classParameter != PrecompiledClass.JDK8_ALL_LAMBDAS
         && classParameter != PrecompiledClass.JDK11_ALL_INSTRUCTIONS
-        && classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
-        && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES) {
+        && classParameter != PrecompiledClass.JDK28_SMALL_FRAMES
+        && classParameter != PrecompiledClass.JDK28_LARGE_FRAMES) {
       Exception exception = assertThrows(UnsupportedOperationException.class, accept);
       assertTrue(exception.getMessage().matches(UNSUPPORTED_OPERATION_MESSAGE_PATTERN));
     } else {

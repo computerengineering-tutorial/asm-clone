@@ -79,8 +79,8 @@ class TextifierTest extends AsmTest {
     StringWriter output = new StringWriter();
     assumeTrue(classFile.length < 32768);
     assumeTrue(
-        (classParameter != PrecompiledClass.JDK27_SMALL_FRAMES
-                && classParameter != PrecompiledClass.JDK27_LARGE_FRAMES)
+        (classParameter != PrecompiledClass.JDK28_SMALL_FRAMES
+                && classParameter != PrecompiledClass.JDK28_LARGE_FRAMES)
             || apiParameter.value() >= Opcodes.ASM10);
 
     new ClassReader(classFile)

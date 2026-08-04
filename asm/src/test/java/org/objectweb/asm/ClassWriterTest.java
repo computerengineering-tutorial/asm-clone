@@ -838,11 +838,11 @@ class ClassWriterTest extends AsmTest {
   }
 
   /**
-   * Tests that the jdk27.LargeFrames class, once downgraded to Java 11, can be loaded and
+   * Tests that the jdk28.LargeFrames class, once downgraded to Java 11, can be loaded and
    * instantiated. This is a temporary, partial integrity test until JDK 27 is released.
    */
   @Test
-  void testJdk27LargeFrames() {
+  void testJdk28LargeFrames() {
     // Change version to V11 and recompute the stack map frames. This should remove any use of
     // early larval frames, which can only be loaded with Java 27 or more.
     ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
@@ -874,7 +874,7 @@ class ClassWriterTest extends AsmTest {
             return super.visitMethod(access, name, descriptor, signature, exceptions);
           }
         };
-    byte[] classFile = PrecompiledClass.JDK27_LARGE_FRAMES.getBytes();
+    byte[] classFile = PrecompiledClass.JDK28_LARGE_FRAMES.getBytes();
     new ClassReader(classFile).accept(classVisitor, 0);
     byte[] transformedClass = classWriter.toByteArray();
 

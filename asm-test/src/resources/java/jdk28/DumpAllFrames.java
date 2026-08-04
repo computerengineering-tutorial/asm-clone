@@ -1,4 +1,4 @@
-package jdk27;
+package jdk28;
 
 import java.io.FileOutputStream;
 import java.io.IOException;
@@ -18,11 +18,11 @@ public class DumpAllFrames implements Opcodes {
 
   public static void main(final String[] args) throws IOException {
     FileOutputStream fileOutputStream = new FileOutputStream("SmallFrames.class");
-    fileOutputStream.write(dump("jdk27/SmallFrames", 0));
+    fileOutputStream.write(dump("jdk28/SmallFrames", 0));
     fileOutputStream.close();
 
     fileOutputStream = new FileOutputStream("LargeFrames.class");
-    fileOutputStream.write(dump("jdk27/LargeFrames", 33));
+    fileOutputStream.write(dump("jdk28/LargeFrames", 33));
     fileOutputStream.close();
   }
 
