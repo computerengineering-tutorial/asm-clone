@@ -35,7 +35,7 @@ public class DumpAllFrames implements Opcodes {
     }
 
     ClassWriter classWriter = new ClassWriter(0);
-    classWriter.visit(V27, ACC_PUBLIC | ACC_SUPER, className, null, "java/lang/Object", null);
+    classWriter.visit(V28, ACC_PUBLIC | ACC_SUPER, className, null, "java/lang/Object", null);
 
     classWriter.visitField(ACC_STATIC, "S", "Ljava/lang/String;", null, null).visitEnd();
     classWriter.visitField(0, "h", "J", null, null).visitEnd();

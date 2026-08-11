@@ -661,9 +661,9 @@ public class CheckMethodAdapter extends MethodVisitor {
       throw new IllegalArgumentException("Expanded and compressed frames must not be mixed");
     }
     if (unsetFields != null) {
-      if ((version & 0xFFFF) < Opcodes.V27) {
+      if ((version & 0xFFFF) < Opcodes.V28) {
         throw new IllegalArgumentException(
-            "visitFrame with unset fields can't be used prior to Java 27");
+            "visitFrame with unset fields can't be used prior to Java 28");
       }
       if (unsetFields.length % 2 == 1) {
         throw new IllegalArgumentException("Array unsetFields[] has a odd number of elements");

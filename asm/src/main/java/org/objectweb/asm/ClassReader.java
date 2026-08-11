@@ -199,7 +199,7 @@ public class ClassReader {
     // Check the class' major_version. This field is after the magic and minor_version fields, which
     // use 4 and 2 bytes respectively.
     this.majorVersion = readShort(classFileOffset + 6);
-    if (checkClassVersion && majorVersion > Opcodes.V27) {
+    if (checkClassVersion && majorVersion > Opcodes.V28) {
       throw new IllegalArgumentException(
           "Unsupported class file major version " + readShort(classFileOffset + 6));
     }
@@ -3231,7 +3231,7 @@ public class ClassReader {
     if ((context.currentMethodAccessFlags & Opcodes.ACC_STATIC) == 0) {
       if ("<init>".equals(context.currentMethodName)) {
         locals[numLocal++] = Opcodes.UNINITIALIZED_THIS;
-        if (getSuperName() == null || majorVersion < Opcodes.V27) {
+        if (getSuperName() == null || majorVersion < Opcodes.V28) {
           context.currentFrameUnsetFields = null;
         } else {
           // strictInitFields may contain null values at the end, but not currentFrameUnsetFields.
@@ -3402,7 +3402,7 @@ public class ClassReader {
       throw new IllegalArgumentException();
     }
     context.currentFrameUnsetFieldsDelta = unsetFields;
-    if (expand && majorVersion >= Opcodes.V27) {
+    if (expand && majorVersion >= Opcodes.V28) {
       // Expands the unset fields from the compressed frame encoding. Section 4.7.4 of the JVMS
       // states that "when the entry is a base_frame, [the unset fields are] inferred as follows:
       // - if the frame does not have a local variable of type uninitializedThis, then the frame

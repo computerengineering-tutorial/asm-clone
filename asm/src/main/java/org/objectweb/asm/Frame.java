@@ -239,7 +239,7 @@ class Frame {
 
   /**
    * Additional fields used to compute the unset fields in the stack map frames of classes whose
-   * version is larger than or equal to {@link Opcodes#V27}. This field is set only for constructor
+   * version is larger than or equal to {@link Opcodes#V28}. This field is set only for constructor
    * frames in such classes, other than {@link Object}, and which have at least one {@link
    * Opcodes#ACC_STRICT_INIT} field. This avoids using more memory than necessary for most {@link
    * Frame} instances, at the cost of a bit more for those in constructors with strict init fields
@@ -1555,7 +1555,7 @@ class Frame {
   // TODO: add an optimized version for less than 64 strict init fields?
   /**
    * Information used to compute the unset fields in the stack map frames of classes whose version
-   * is larger than or equal to {@link Opcodes#V27}. This includes the unset fields at the beginning
+   * is larger than or equal to {@link Opcodes#V28}. This includes the unset fields at the beginning
    * and at the end of the basic block corresponding to the owner {@link Frame} of this object, and
    * the putfield instructions inside this basic block.
    */
