@@ -1,4 +1,4 @@
-// class version 71.0 (71)
+// class version 72.0 (72)
 // access flags 0x21
 public class jdk28/LargeFrames {
 

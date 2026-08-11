@@ -604,7 +604,7 @@ final class MethodWriter extends MethodVisitor {
     int flags = 0;
     if ("<init>".equals(name)) {
       flags = Constants.ACC_CONSTRUCTOR;
-      if (symbolTable.getMajorVersion() >= Opcodes.V27
+      if (symbolTable.getMajorVersion() >= Opcodes.V28
           && symbolTable.getStrictInitFieldCount() > 0
           && !symbolTable.getClassName().equals("java/lang/Object")) {
         flags |= Constants.ACC_STRICT_INIT_CONSTRUCTOR;

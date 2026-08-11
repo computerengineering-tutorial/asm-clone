@@ -396,7 +396,7 @@ public abstract class MethodVisitor {
    * @param stack the operand stack types in this frame. This array must not be modified. Its
    *     content has the same format as the "local" array.
    * @param unsetFields the unset instance fields. This field must be {@literal null} in class files
-   *     whose version is less than {@link Opcodes#V27}. Otherwise it must describe the instance
+   *     whose version is less than {@link Opcodes#V28}. Otherwise it must describe the instance
    *     initialization state as described above, depending on the frame type. This array must not
    *     be modified.
    * @throws IllegalStateException if a frame is visited just after another one, without any

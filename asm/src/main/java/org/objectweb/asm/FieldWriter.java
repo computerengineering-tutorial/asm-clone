@@ -136,7 +136,7 @@ final class FieldWriter extends FieldVisitor {
       this.constantValueIndex = symbolTable.addConstant(constantValue).index;
     }
     if ((access & (Opcodes.ACC_STATIC | Opcodes.ACC_STRICT_INIT)) == Opcodes.ACC_STRICT_INIT
-        && symbolTable.getMajorVersion() >= Opcodes.V27) {
+        && symbolTable.getMajorVersion() >= Opcodes.V28) {
       symbolTable.addStrictInitField(name, descriptor);
     }
   }

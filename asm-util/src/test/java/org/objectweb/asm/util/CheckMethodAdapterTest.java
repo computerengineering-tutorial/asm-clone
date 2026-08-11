@@ -242,7 +242,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
 
   @Test
   void testVisitFrame_invalidVersionForUnsetFields() {
-    checkMethodAdapter.version = Opcodes.V26;
+    checkMethodAdapter.version = Opcodes.V27;
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
@@ -250,12 +250,12 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
 
     Exception exception = assertThrows(IllegalArgumentException.class, visitFrame);
     assertEquals(
-        "visitFrame with unset fields can't be used prior to Java 27", exception.getMessage());
+        "visitFrame with unset fields can't be used prior to Java 28", exception.getMessage());
   }
 
   @Test
   void testVisitFrame_invalidUnsetFieldsLength() {
-    checkMethodAdapter.version = Opcodes.V27;
+    checkMethodAdapter.version = Opcodes.V28;
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
@@ -267,7 +267,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
 
   @Test
   void testVisitFrame_invalidUnsetFieldName() {
-    checkMethodAdapter.version = Opcodes.V27;
+    checkMethodAdapter.version = Opcodes.V28;
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
@@ -280,7 +280,7 @@ class CheckMethodAdapterTest extends AsmTest implements Opcodes {
 
   @Test
   void testVisitFrame_invalidUnsetFieldDescriptor() {
-    checkMethodAdapter.version = Opcodes.V27;
+    checkMethodAdapter.version = Opcodes.V28;
     checkMethodAdapter.visitCode();
 
     Executable visitFrame =
