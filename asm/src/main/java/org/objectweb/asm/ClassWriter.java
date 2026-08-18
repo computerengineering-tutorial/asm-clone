@@ -203,6 +203,12 @@ public class ClassWriter extends ClassVisitor {
    */
   private RecordComponentWriter lastRecordComponent;
 
+  /** The number_of_descriptors field of the LoadableDescriptors attribute, or 0. */
+  private int numberOfLoadableDescriptors;
+
+  /** The 'descriptors' array of the LoadableDescriptors attribute, or {@literal null}. */
+  private ByteVector loadableDescriptors;
+
   /**
    * The first non standard attribute of this class. The next ones can be accessed with the {@link
    * Attribute#nextAttribute} field. May be {@literal null}.
@@ -471,6 +477,15 @@ public class ClassWriter extends ClassVisitor {
   }
 
   @Override
+  public final void visitLoadableDescriptor(final String descriptor) {
+    if (loadableDescriptors == null) {
+      loadableDescriptors = new ByteVector();
+    }
+    ++numberOfLoadableDescriptors;
+    loadableDescriptors.putShort(symbolTable.addConstantUtf8(descriptor));
+  }
+
+  @Override
   public final void visitEnd() {
     // Nothing to do.
   }
@@ -604,6 +619,11 @@ public class ClassWriter extends ClassVisitor {
       size += 8 + recordSize;
       symbolTable.addConstantUtf8(Constants.RECORD);
     }
+    if (loadableDescriptors != null) {
+      ++attributesCount;
+      size += 8 + loadableDescriptors.length;
+      symbolTable.addConstantUtf8(Constants.LOADABLE_DESCRIPTORS);
+    }
     if (firstAttribute != null) {
       attributesCount += firstAttribute.getAttributeCount();
       size += firstAttribute.computeAttributesSize(symbolTable);
@@ -726,6 +746,13 @@ public class ClassWriter extends ClassVisitor {
         recordComponentWriter = (RecordComponentWriter) recordComponentWriter.delegate;
       }
     }
+    if (loadableDescriptors != null) {
+      result
+          .putShort(symbolTable.addConstantUtf8(Constants.LOADABLE_DESCRIPTORS))
+          .putInt(loadableDescriptors.length + 2)
+          .putShort(numberOfLoadableDescriptors)
+          .putByteArray(loadableDescriptors.data, 0, loadableDescriptors.length);
+    }
     if (firstAttribute != null) {
       firstAttribute.putAttributes(symbolTable, result);
     }
@@ -766,6 +793,8 @@ public class ClassWriter extends ClassVisitor {
     permittedSubclasses = null;
     firstRecordComponent = null;
     lastRecordComponent = null;
+    numberOfLoadableDescriptors = 0;
+    loadableDescriptors = null;
     firstAttribute = null;
     compute = hasFrames ? MethodWriter.COMPUTE_INSERTED_FRAMES : MethodWriter.COMPUTE_NOTHING;
     new ClassReader(classFile, 0, /* checkClassVersion= */ false)

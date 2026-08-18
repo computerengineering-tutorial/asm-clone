@@ -228,7 +228,8 @@ public class CheckClassAdapter extends ClassVisitor {
             | Opcodes.ACC_ENUM
             | Opcodes.ACC_DEPRECATED
             | Opcodes.ACC_RECORD
-            | Opcodes.ACC_MODULE);
+            | Opcodes.ACC_MODULE
+            | Opcodes.ACC_IDENTITY);
     if (name == null) {
       throw new IllegalArgumentException("Illegal class name (null)");
     }
@@ -484,6 +485,13 @@ public class CheckClassAdapter extends ClassVisitor {
     }
     checkMethodAdapter.version = version;
     return checkMethodAdapter;
+  }
+
+  @Override
+  public void visitLoadableDescriptor(final String descriptor) {
+    checkState();
+    CheckMethodAdapter.checkDescriptor(version, descriptor, /* canBeVoid= */ false);
+    super.visitLoadableDescriptor(descriptor);
   }
 
   @Override

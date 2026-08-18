@@ -166,6 +166,7 @@ public abstract class AsmTest {
     JDK14_ALL_STRUCTURES_RECORD("jdk14.AllStructures$RecordSubType", JdkVersion.JDK14, true),
     JDK14_ALL_STRUCTURES_EMPTY_RECORD("jdk14.AllStructures$EmptyRecord", JdkVersion.JDK14, true),
     JDK15_ALL_STRUCTURES("jdk15.AllStructures", JdkVersion.JDK15, true),
+    JDK28_ALL_STRUCTURES("jdk28.AllStructures", JdkVersion.JDK28),
     JDK28_SMALL_FRAMES("jdk28.SmallFrames", JdkVersion.JDK28),
     JDK28_LARGE_FRAMES("jdk28.LargeFrames", JdkVersion.JDK28);
 

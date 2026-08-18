@@ -445,6 +445,15 @@ public class Textifier extends Printer {
   }
 
   @Override
+  public void visitLoadableDescriptor(final String descriptor) {
+    stringBuilder.setLength(0);
+    stringBuilder.append(tab).append("LOADABLEDESCRIPTOR ");
+    appendDescriptor(FIELD_DESCRIPTOR, descriptor);
+    stringBuilder.append('\n');
+    text.add(stringBuilder.toString());
+  }
+
+  @Override
   public void visitClassEnd() {
     text.add("}\n");
   }
