@@ -287,6 +287,7 @@ class ConstantsTest {
       case "ACC_MANDATED":
       case "ACC_MODULE":
       case "ACC_SEALED":
+      case "ACC_IDENTITY":
         return ConstantType.ACCESS_FLAG;
       case "ACC_RECORD":
       case "ACC_DEPRECATED":

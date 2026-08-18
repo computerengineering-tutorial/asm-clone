@@ -127,6 +127,9 @@ public class ASMifier extends Printer {
   /** The identifier of the annotation visitor variable in the produced code. */
   protected final int id;
 
+  /** The version of the visited class file. */
+  protected int classFileVersion;
+
   /** The name of the Label variables in the produced code. */
   protected Map<Label, String> labelNames;
 
@@ -197,6 +200,7 @@ public class ASMifier extends Printer {
       final String signature,
       final String superName,
       final String[] interfaces) {
+    classFileVersion = version;
     String simpleName;
     if (name == null) {
       simpleName = "module-info";
@@ -438,6 +442,15 @@ public class ASMifier extends Printer {
     text.add(asmifier.getText());
     text.add("}\n");
     return asmifier;
+  }
+
+  @Override
+  public void visitLoadableDescriptor(final String descriptor) {
+    stringBuilder.setLength(0);
+    stringBuilder.append("classWriter.visitLoadableDescriptor(");
+    appendConstant(descriptor);
+    stringBuilder.append(END_PARAMETERS);
+    text.add(stringBuilder.toString());
   }
 
   @Override
@@ -1326,6 +1339,8 @@ public class ASMifier extends Printer {
         } else {
           stringBuilder.append("ACC_TRANSITIVE");
         }
+      } else if ((classFileVersion & 0xFFFF) >= Opcodes.V28) {
+        stringBuilder.append("ACC_IDENTITY");
       } else {
         stringBuilder.append("ACC_SUPER");
       }

@@ -373,7 +373,7 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
   /**
    * Tests the ClassReader accept method with a visitor that skips fields, methods, members,
-   * modules, nest host, permitted subclasses and record.
+   * modules, nest host, permitted subclasses, records, and loadable descriptors.
    */
   @ParameterizedTest
   @MethodSource(ALL_CLASSES_AND_ALL_APIS)
@@ -439,6 +439,11 @@ class ClassReaderTest extends AsmTest implements Opcodes {
           public void visitPermittedSubclass(final String permittedSubclass) {
             // Skip permitted subclass.
           }
+
+          @Override
+          public void visitLoadableDescriptor(final String descriptor) {
+            // Skip loadable descriptor.
+          }
         };
 
     Executable accept = () -> classReader.accept(classVisitor, 0);
@@ -487,7 +492,9 @@ class ClassReaderTest extends AsmTest implements Opcodes {
             || classParameter == PrecompiledClass.JDK11_ALL_STRUCTURES_NESTED;
     boolean hasModules = classParameter == PrecompiledClass.JDK9_MODULE;
     boolean hasTypeAnnotations = classParameter == PrecompiledClass.JDK8_ALL_STRUCTURES;
-    if ((hasPermittedSubclasses && apiParameter.value() < ASM9)
+    boolean hasLoadableDescriptors = classParameter == PrecompiledClass.JDK28_ALL_STRUCTURES;
+    if ((hasLoadableDescriptors && apiParameter.value() < ASM10)
+        || (hasPermittedSubclasses && apiParameter.value() < ASM9)
         || (hasRecord && apiParameter.value() < ASM8)
         || (hasNestHostOrMembers && apiParameter.value() < ASM7)
         || (hasModules && apiParameter.value() < ASM6)

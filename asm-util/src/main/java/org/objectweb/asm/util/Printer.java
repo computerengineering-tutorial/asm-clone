@@ -529,6 +529,15 @@ public abstract class Printer {
   public abstract Printer visitMethod(
       int access, String name, String descriptor, String signature, String[] exceptions);
 
+  /**
+   * Visits a loadable descriptor of the class.
+   *
+   * @param descriptor a field descriptor (see {@link Type}).
+   */
+  public void visitLoadableDescriptor(final String descriptor) {
+    throw new UnsupportedOperationException(UNSUPPORTED_OPERATION);
+  }
+
   /** Class end. See {@link org.objectweb.asm.ClassVisitor#visitEnd}. */
   public abstract void visitClassEnd();
 

@@ -94,7 +94,8 @@ class MethodWriterTest {
             Constants.NEST_HOST,
             Constants.NEST_MEMBERS,
             Constants.PERMITTED_SUBCLASSES,
-            Constants.RECORD);
+            Constants.RECORD,
+            Constants.LOADABLE_DESCRIPTORS);
     // IMPORTANT: if this fails, update the list AND update MethodWriter.canCopyMethodAttributes(),
     // if needed.
     assertEquals(expectedAttributes, actualAttributes);

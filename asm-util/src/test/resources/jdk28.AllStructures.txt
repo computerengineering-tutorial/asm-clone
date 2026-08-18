@@ -1,0 +1,9 @@
+// class version 72.0 (72)
+// access flags 0x1
+public class jdk28/AllStructures {
+
+  LOADABLEDESCRIPTOR I
+  LOADABLEDESCRIPTOR Ljava/util/Optional;
+  LOADABLEDESCRIPTOR [J
+  LOADABLEDESCRIPTOR [[Ljava/util/Optional;
+}

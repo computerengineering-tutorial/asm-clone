@@ -253,5 +253,10 @@ class ClassNodeTest extends AsmTest {
         final String[] exceptions) {
       return null;
     }
+
+    @Override
+    public void visitLoadableDescriptor(final String descriptor) {
+      // Remove loadable descriptor.
+    }
   }
 }

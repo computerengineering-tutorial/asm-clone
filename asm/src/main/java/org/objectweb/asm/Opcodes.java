@@ -326,6 +326,7 @@ public interface Opcodes {
   int ACC_ENUM = 0x4000; // class(?) field inner
   int ACC_MANDATED = 0x8000; // field, method, parameter, module, module *
   int ACC_MODULE = 0x8000; // class
+  int ACC_IDENTITY = 0x0020; // class
 
   // ASM specific access flags.
   // WARNING: the 16 least significant bits must NOT be used, to avoid conflicts with standard

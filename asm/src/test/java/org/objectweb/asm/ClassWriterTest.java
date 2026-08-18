@@ -111,6 +111,8 @@ class ClassWriterTest extends AsmTest {
             "permittedSubclasses",
             "firstRecordComponent",
             "lastRecordComponent",
+            "numberOfLoadableDescriptors",
+            "loadableDescriptors",
             "firstAttribute",
             "compute");
     // IMPORTANT: if this fails, update the string list AND update the logic that resets the

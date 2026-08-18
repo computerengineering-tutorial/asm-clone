@@ -495,10 +495,12 @@ public class ClassReader {
     String nestHostClass = null;
     // - The offset of the NestMembers attribute, or 0.
     int nestMembersOffset = 0;
-    // - The offset of the PermittedSubclasses attribute, or 0
+    // - The offset of the PermittedSubclasses attribute, or 0.
     int permittedSubclassesOffset = 0;
     // - The offset of the Record attribute, or 0.
     int recordOffset = 0;
+    // - The offset of the LoadableDescriptors attribute, or 0.
+    int loadableDescriptorsOffset = 0;
     // - The non standard attributes (linked with their {@link Attribute#nextAttribute} field).
     //   This list in the <i>reverse order</i> or their order in the ClassFile structure.
     Attribute attributes = null;
@@ -552,6 +554,8 @@ public class ClassReader {
         moduleMainClass = readClass(currentAttributeOffset, charBuffer);
       } else if (Constants.MODULE_PACKAGES.equals(attributeName)) {
         modulePackagesOffset = currentAttributeOffset;
+      } else if (Constants.LOADABLE_DESCRIPTORS.equals(attributeName)) {
+        loadableDescriptorsOffset = currentAttributeOffset;
       } else if (!Constants.BOOTSTRAP_METHODS.equals(attributeName)) {
         // The BootstrapMethods attribute is read in the constructor.
         Attribute attribute =
@@ -691,6 +695,16 @@ public class ClassReader {
       attributes.nextAttribute = null;
       classVisitor.visitAttribute(attributes);
       attributes = nextAttribute;
+    }
+
+    // Visit the LoadableDescriptors attribute.
+    if (loadableDescriptorsOffset != 0) {
+      int numberOfDescriptors = readUnsignedShort(loadableDescriptorsOffset);
+      int currentDescriptorOffset = loadableDescriptorsOffset + 2;
+      while (numberOfDescriptors-- > 0) {
+        classVisitor.visitLoadableDescriptor(readUTF8(currentDescriptorOffset, charBuffer));
+        currentDescriptorOffset += 2;
+      }
     }
 
     // Visit the NestedMembers attribute.

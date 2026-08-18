@@ -126,6 +126,12 @@ public class ClassNode extends ClassVisitor {
   /** The non standard attributes of this class. May be {@literal null}. */
   public List<Attribute> attrs;
 
+  /**
+   * The loadable descriptors of this class (see {@link org.objectweb.asm.Type}). May be {@literal
+   * null}.
+   */
+  public List<String> loadableDescriptors;
+
   /** The inner classes of this class. */
   public List<InnerClassNode> innerClasses;
 
@@ -305,6 +311,11 @@ public class ClassNode extends ClassVisitor {
   }
 
   @Override
+  public void visitLoadableDescriptor(final String descriptor) {
+    loadableDescriptors = Util.add(loadableDescriptors, descriptor);
+  }
+
+  @Override
   public void visitEnd() {
     // Nothing to do.
   }
@@ -374,6 +385,9 @@ public class ClassNode extends ClassVisitor {
     for (int i = methods.size() - 1; i >= 0; --i) {
       methods.get(i).check(api);
     }
+    if (api < Opcodes.ASM10 && (loadableDescriptors != null)) {
+      throw new UnsupportedClassVersionException();
+    }
   }
 
   /**
@@ -435,6 +449,12 @@ public class ClassNode extends ClassVisitor {
     if (attrs != null) {
       for (int i = 0, n = attrs.size(); i < n; ++i) {
         classVisitor.visitAttribute(attrs.get(i));
+      }
+    }
+    // Visit the loadable descriptors.
+    if (loadableDescriptors != null) {
+      for (int i = 0, n = loadableDescriptors.size(); i < n; ++i) {
+        classVisitor.visitLoadableDescriptor(loadableDescriptors.get(i));
       }
     }
     // Visit the nest members.

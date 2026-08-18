@@ -500,6 +500,8 @@ public class ClassFile {
       dumpRecordAttribute(parser, builder);
     } else if (attributeName.equals("StackMap")) {
       dumpStackMapAttribute(parser, builder);
+    } else if (attributeName.equals("LoadableDescriptors")) {
+      dumpLoadableDescriptorsAttribute(parser, builder);
     } else if (!attributeName.equals("CodeComment") && !attributeName.equals("Comment")) {
       // Not a standard attribute nor one the of empty non-standard attributes used for tests.
       throw new ClassFormatException("Unknown attribute " + attributeName);
@@ -1756,6 +1758,23 @@ public class ClassFile {
       for (int j = 0; j < numberOfStackItems; ++j) {
         dumpVerificationTypeInfo(parser, builder);
       }
+    }
+  }
+
+  /**
+   * Parses and dumps a LoadableDescriptors attribute.
+   *
+   * @param parser a class parser.
+   * @param builder a dump builder.
+   * @throws IOException if the class can't be parsed.
+   * @see <a href="https://docs.oracle.com/javase/specs/jvms/se28/html/jvms-4.html#jvms-4.7.32">JVMS
+   *     4.7.32</a>
+   */
+  private static void dumpLoadableDescriptorsAttribute(final Parser parser, final Builder builder)
+      throws IOException {
+    int numberOfDescriptors = builder.add("number_of_descriptors: ", parser.u2());
+    for (int i = 0; i < numberOfDescriptors; ++i) {
+      builder.addCpInfo("descriptors: ", parser.u2());
     }
   }
 

@@ -233,6 +233,12 @@ public final class TraceClassVisitor extends ClassVisitor {
   }
 
   @Override
+  public void visitLoadableDescriptor(final String descriptor) {
+    p.visitLoadableDescriptor(descriptor);
+    super.visitLoadableDescriptor(descriptor);
+  }
+
+  @Override
   public void visitEnd() {
     p.visitClassEnd();
     if (printWriter != null) {

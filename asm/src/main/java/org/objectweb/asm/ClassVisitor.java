@@ -32,9 +32,9 @@ package org.objectweb.asm;
  * {@code visit} [ {@code visitSource} ] [ {@code visitModule} ][ {@code visitNestHost} ][ {@code
  * visitOuterClass} ] ( {@code visitAnnotation} | {@code visitTypeAnnotation} | {@code
  * visitAttribute} )* ( {@code visitNestMember} | [ {@code * visitPermittedSubclass} ] | {@code
- * visitInnerClass} | {@code visitRecordComponent} | {@code visitField} | {@code visitMethod} )*
- * {@code visitEnd}. In addition, all the non static {@link Opcodes#ACC_STRICT_INIT} fields must be
- * visited before the constructors.
+ * visitInnerClass} | {@code visitRecordComponent} | {@code visitField} | {@code visitMethod} |
+ * {@code visitLoadableDescriptor} )* {@code visitEnd}. In addition, all the non static {@link
+ * Opcodes#ACC_STRICT_INIT} fields must be visited before the constructors.
  *
  * @author Eric Bruneton
  */
@@ -382,6 +382,20 @@ public abstract class ClassVisitor {
       return cv.visitMethod(access, name, descriptor, signature, exceptions);
     }
     return null;
+  }
+
+  /**
+   * Visits a loadable descriptor of the class.
+   *
+   * @param descriptor a field descriptor (see {@link Type}).
+   */
+  public void visitLoadableDescriptor(final String descriptor) {
+    if (api < Opcodes.ASM10) {
+      throw new UnsupportedOperationException("LoadableDescriptor requires ASM10");
+    }
+    if (cv != null) {
+      cv.visitLoadableDescriptor(descriptor);
+    }
   }
 
   /**

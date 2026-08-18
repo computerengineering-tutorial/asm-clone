@@ -226,6 +226,11 @@ public class ClassRemapper extends ClassVisitor {
     super.visitPermittedSubclass(remapper.mapType(permittedSubclass));
   }
 
+  @Override
+  public void visitLoadableDescriptor(final String descriptor) {
+    super.visitLoadableDescriptor(remapper.mapDesc(descriptor));
+  }
+
   /**
    * Constructs a new remapper for fields. The default implementation of this method returns a new
    * {@link FieldRemapper}.
