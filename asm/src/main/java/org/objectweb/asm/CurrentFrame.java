@@ -36,8 +36,9 @@ package org.objectweb.asm;
  */
 final class CurrentFrame extends Frame {
 
-  CurrentFrame(final Label owner, final boolean withUnsetFieldsExtension) {
-    super(owner, withUnsetFieldsExtension);
+  CurrentFrame(
+      final Label owner, final boolean withUnsetFieldsExtension, final ComputeLimits limits) {
+    super(owner, withUnsetFieldsExtension, limits);
   }
 
   /**
@@ -49,7 +50,7 @@ final class CurrentFrame extends Frame {
   void execute(
       final int opcode, final int arg, final Symbol symbolArg, final SymbolTable symbolTable) {
     super.execute(opcode, arg, symbolArg, symbolTable);
-    Frame successor = new Frame(null, hasUnsetFieldsExtension());
+    Frame successor = new Frame(null, hasUnsetFieldsExtension(), limits);
     merge(symbolTable, successor, 0);
     copyFrom(successor);
   }

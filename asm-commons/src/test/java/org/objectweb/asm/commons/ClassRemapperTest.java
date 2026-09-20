@@ -297,6 +297,7 @@ class ClassRemapperTest extends AsmTest {
             classNode,
             new Remapper() {
               @Override
+              @Deprecated
               public String mapInvokeDynamicMethodName(final String name, final String descriptor) {
                 return "new." + name;
               }
