@@ -3816,12 +3816,12 @@ public class ClassReader {
    */
   private ConstantDynamic readConstantDynamic(
       final int constantPoolEntryIndex, final char[] charBuffer, final int depthLimit) {
+    if (depthLimit == 0) {
+      throw new LimitExceededException("Too many nested ConstantDynamic");
+    }
     ConstantDynamic constantDynamic = constantDynamicValues[constantPoolEntryIndex];
     if (constantDynamic != null) {
       return constantDynamic;
-    }
-    if (depthLimit == 0) {
-      throw new LimitExceededException("Too many nested ConstantDynamic");
     }
     int cpInfoOffset = cpInfoOffsets[constantPoolEntryIndex];
     int nameAndTypeCpInfoOffset = cpInfoOffsets[readUnsignedShort(cpInfoOffset + 2)];
