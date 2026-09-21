@@ -461,6 +461,31 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     }
   }
 
+  /** Tests the ClassReader accept method with a class using 256 nested constant dynamic. */
+  @Test
+  void testAccept_emptyVisitor_256nestedConstantDynamic() {
+    ClassReader classReader =
+        new ClassReader(AsmLimitClass.JDK11_256_NESTED_CONSTANT_DYNAMIC.getBytes());
+
+    Executable accept =
+        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL), 0);
+
+    assertDoesNotThrow(accept);
+  }
+
+  /** Tests the ClassReader accept method with a class using 257 nested constant dynamic. */
+  @Test
+  void testAccept_emptyVisitor_257nestedConstantDynamic() {
+    ClassReader classReader =
+        new ClassReader(AsmLimitClass.JDK11_257_NESTED_CONSTANT_DYNAMIC.getBytes());
+
+    Executable accept =
+        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10_EXPERIMENTAL), 0);
+
+    LimitExceededException e = assertThrows(LimitExceededException.class, accept);
+    assertEquals("Too many nested ConstantDynamic", e.getMessage());
+  }
+
   /** Tests the ClassReader accept method with a default visitor. */
   @ParameterizedTest
   @MethodSource(ALL_CLASSES_AND_ALL_APIS)

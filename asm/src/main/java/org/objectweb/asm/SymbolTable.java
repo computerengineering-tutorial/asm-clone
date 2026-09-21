@@ -39,6 +39,8 @@ package org.objectweb.asm;
  */
 final class SymbolTable {
 
+  private static final int MAX_NESTED_CONSTANT_DYNAMIC = 256;
+
   /**
    * The ClassWriter to which this SymbolTable belongs. This is only used to get access to {@link
    * ClassWriter#getCommonSuperClass} and to serialize custom attributes with {@link
@@ -927,7 +929,34 @@ final class SymbolTable {
       final String descriptor,
       final Handle bootstrapMethodHandle,
       final Object... bootstrapMethodArguments) {
-    Symbol bootstrapMethod = addBootstrapMethod(bootstrapMethodHandle, bootstrapMethodArguments);
+    return addConstantDynamic(
+        MAX_NESTED_CONSTANT_DYNAMIC - 1,
+        name,
+        descriptor,
+        bootstrapMethodHandle,
+        bootstrapMethodArguments);
+  }
+
+  /**
+   * Adds a CONSTANT_Dynamic_info to the constant pool of this symbol table. Also adds the related
+   * bootstrap method to the BootstrapMethods of this symbol table. Does nothing if the constant
+   * pool already contains a similar item.
+   *
+   * @param depthLimit the maximum allowed depth for further recursive calls.
+   * @param name a method name.
+   * @param descriptor a field descriptor.
+   * @param bootstrapMethodHandle a bootstrap method handle.
+   * @param bootstrapMethodArguments the bootstrap method arguments.
+   * @return a new or already existing Symbol with the given value.
+   */
+  private Symbol addConstantDynamic(
+      final int depthLimit,
+      final String name,
+      final String descriptor,
+      final Handle bootstrapMethodHandle,
+      final Object... bootstrapMethodArguments) {
+    Symbol bootstrapMethod =
+        addBootstrapMethod(depthLimit, bootstrapMethodHandle, bootstrapMethodArguments);
     return addConstantDynamicOrInvokeDynamicReference(
         Symbol.CONSTANT_DYNAMIC_TAG, name, descriptor, bootstrapMethod.index);
   }
@@ -948,7 +977,9 @@ final class SymbolTable {
       final String descriptor,
       final Handle bootstrapMethodHandle,
       final Object... bootstrapMethodArguments) {
-    Symbol bootstrapMethod = addBootstrapMethod(bootstrapMethodHandle, bootstrapMethodArguments);
+    Symbol bootstrapMethod =
+        addBootstrapMethod(
+            MAX_NESTED_CONSTANT_DYNAMIC, bootstrapMethodHandle, bootstrapMethodArguments);
     return addConstantDynamicOrInvokeDynamicReference(
         Symbol.CONSTANT_INVOKE_DYNAMIC_TAG, name, descriptor, bootstrapMethod.index);
   }
@@ -1077,12 +1108,15 @@ final class SymbolTable {
    * Adds a bootstrap method to the BootstrapMethods attribute of this symbol table. Does nothing if
    * the BootstrapMethods already contains a similar bootstrap method.
    *
+   * @param depthLimit the maximum allowed depth for calls to addConstantDynamic.
    * @param bootstrapMethodHandle a bootstrap method handle.
    * @param bootstrapMethodArguments the bootstrap method arguments.
    * @return a new or already existing Symbol with the given value.
    */
-  Symbol addBootstrapMethod(
-      final Handle bootstrapMethodHandle, final Object... bootstrapMethodArguments) {
+  private Symbol addBootstrapMethod(
+      final int depthLimit,
+      final Handle bootstrapMethodHandle,
+      final Object... bootstrapMethodArguments) {
     ByteVector bootstrapMethodsAttribute = bootstrapMethods;
     if (bootstrapMethodsAttribute == null) {
       bootstrapMethodsAttribute = bootstrapMethods = new ByteVector();
@@ -1095,7 +1129,22 @@ final class SymbolTable {
     int numBootstrapArguments = bootstrapMethodArguments.length;
     int[] bootstrapMethodArgumentIndexes = new int[numBootstrapArguments];
     for (int i = 0; i < numBootstrapArguments; i++) {
-      bootstrapMethodArgumentIndexes[i] = addConstant(bootstrapMethodArguments[i]).index;
+      if (bootstrapMethodArguments[i] instanceof ConstantDynamic) {
+        ConstantDynamic constantDynamic = (ConstantDynamic) bootstrapMethodArguments[i];
+        if (depthLimit == 0) {
+          throw new LimitExceededException("Too many nested ConstantDynamic");
+        }
+        bootstrapMethodArgumentIndexes[i] =
+            addConstantDynamic(
+                    depthLimit - 1,
+                    constantDynamic.getName(),
+                    constantDynamic.getDescriptor(),
+                    constantDynamic.getBootstrapMethod(),
+                    constantDynamic.getBootstrapMethodArgumentsUnsafe())
+                .index;
+      } else {
+        bootstrapMethodArgumentIndexes[i] = addConstant(bootstrapMethodArguments[i]).index;
+      }
     }
 
     // Write the bootstrap method in the BootstrapMethods table. This is necessary to be able to

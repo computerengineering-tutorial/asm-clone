@@ -332,6 +332,44 @@ public abstract class AsmTest {
     }
   }
 
+  /**
+   * Valid classes designed to test various ASM specific implementation limits (more restrictive
+   * than the class file format specification).
+   */
+  public enum AsmLimitClass {
+    JDK11_256_NESTED_CONSTANT_DYNAMIC("jdk11.256NestedConstantDynamic"),
+    JDK11_257_NESTED_CONSTANT_DYNAMIC("jdk11.257NestedConstantDynamic");
+
+    private final String name;
+
+    AsmLimitClass(final String name) {
+      this.name = name;
+    }
+
+    /**
+     * Returns the fully qualified name of this class.
+     *
+     * @return the fully qualified name of this class.
+     */
+    public String getName() {
+      return name;
+    }
+
+    /**
+     * Returns the content of this class.
+     *
+     * @return the content of this class.
+     */
+    public byte[] getBytes() {
+      return AsmTest.getBytes(name, ".class");
+    }
+
+    @Override
+    public String toString() {
+      return name;
+    }
+  }
+
   /** An ASM API version. */
   public enum Api {
     ASM4("ASM4", 4 << 16),

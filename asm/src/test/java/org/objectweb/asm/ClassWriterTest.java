@@ -273,6 +273,37 @@ class ClassWriterTest extends AsmTest {
     assertTrue(constantPoolDump.contains("constant_pool: BootstrapMethods"));
   }
 
+  @ParameterizedTest
+  @ValueSource(ints = {256, 257})
+  void testNewDeepConstantDynamic(final int nestedLevels) {
+    ClassWriter classWriter = newEmptyClassWriter();
+    Handle handle =
+        new Handle(
+            Opcodes.H_INVOKESTATIC,
+            "java/lang/invoke/ConstantBootstraps",
+            "nullConstant",
+            "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;Ljava/lang/Class;)"
+                + "Ljava/lang/Object;",
+            false);
+    ConstantDynamic current = new ConstantDynamic("condy_0", "Ljava/lang/Object;", handle);
+    for (int i = 1; i < nestedLevels - 1; i++) {
+      current = new ConstantDynamic("condy_" + i, "Ljava/lang/Object;", handle, current);
+    }
+    ConstantDynamic argument = current;
+
+    Executable newConstantDynamic =
+        () ->
+            classWriter.newConstantDynamic(
+                "condy_" + nestedLevels, "Ljava/lang/Object;", handle, argument);
+
+    if (nestedLevels <= 256) {
+      assertDoesNotThrow(newConstantDynamic);
+    } else {
+      LimitExceededException e = assertThrows(LimitExceededException.class, newConstantDynamic);
+      assertEquals("Too many nested ConstantDynamic", e.getMessage());
+    }
+  }
+
   @Test
   void testNewInvokeDynamic() {
     ClassWriter classWriter = newEmptyClassWriter();
