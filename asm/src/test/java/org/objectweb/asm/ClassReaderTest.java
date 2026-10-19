@@ -41,6 +41,7 @@ import static org.junit.jupiter.api.Assumptions.assumeTrue;
 import java.io.IOException;
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.Base64;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -49,6 +50,7 @@ import org.junit.jupiter.api.function.Executable;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.EnumSource;
 import org.junit.jupiter.params.provider.MethodSource;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.objectweb.asm.test.AsmTest;
 
 /**
@@ -356,11 +358,13 @@ class ClassReaderTest extends AsmTest implements Opcodes {
 
     // jdk8.ArtificialStructures contains structures which require ASM5, but only inside the method
     // code. Here we skip the code, so this class can be read with ASM4. Likewise for
-    // jdk8.AllLambdas, jdk11.AllInstructions, jdk28.SmallFrames, and jdk28.LargeFrames.
+    // jdk8.AllLambdas, jdk11.AllInstructions,jdk11.LargeStructures, jdk28.SmallFrames, and
+    // jdk28.LargeFrames.
     if (classParameter.isMoreRecentThan(apiParameter)
         && classParameter != PrecompiledClass.JDK8_ARTIFICIAL_STRUCTURES
         && classParameter != PrecompiledClass.JDK8_ALL_LAMBDAS
         && classParameter != PrecompiledClass.JDK11_ALL_INSTRUCTIONS
+        && classParameter != PrecompiledClass.JDK11_LARGE_STRUCTURES
         && classParameter != PrecompiledClass.JDK28_SMALL_FRAMES
         && classParameter != PrecompiledClass.JDK28_LARGE_FRAMES) {
       Exception exception = assertThrows(UnsupportedOperationException.class, accept);
@@ -448,6 +452,128 @@ class ClassReaderTest extends AsmTest implements Opcodes {
     Executable accept = () -> classReader.accept(classVisitor, 0);
 
     assertDoesNotThrow(accept);
+  }
+
+  @ValueSource(ints = {255, 256})
+  void testAccept_emptyVisitor_deepAnnotations(final int depth) {
+    ClassWriter classWriter = new ClassWriter(0);
+    classWriter.visit(
+        V1_5, ACC_PUBLIC + ACC_SUPER, "DeepAnnotations", null, "java/lang/Object", null);
+    ArrayList<AnnotationVisitor> visitors = new ArrayList<>();
+    visitors.add(classWriter.visitAnnotation("LAnnotation;", false));
+    for (int i = 0; i < depth; ++i) {
+      visitors.add(visitors.get(i).visitAnnotation("value", "LAnnotation" + i + ";"));
+    }
+    for (int i = visitors.size() - 1; i >= 0; --i) {
+      visitors.get(i).visitEnd();
+    }
+    classWriter.visitEnd();
+    byte[] classFile = classWriter.toByteArray();
+    ClassReader classReader = new ClassReader(classFile);
+
+    Executable accept =
+        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10), 0);
+
+    if (depth < 256) {
+      assertDoesNotThrow(accept);
+    } else {
+      LimitExceededException e = assertThrows(LimitExceededException.class, accept);
+      assertEquals("Too many nested annotations", e.getMessage());
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(ints = {127, 128})
+  void testAccept_emptyVisitor_deepConstantDynamic(final int depth) {
+    final String name = "LargeConstantDynamic";
+    ClassWriter classWriter = new ClassWriter(0);
+    classWriter.visit(V11, ACC_PUBLIC + ACC_SUPER, name, null, "java/lang/Object", null);
+    // Create a tree of ConstantDynamic with "depth" nodes (each with at most one child).
+    Handle handle =
+        new Handle(
+            H_INVOKESTATIC,
+            name,
+            "bootstrapMethod",
+            "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;"
+                + "Ljava/lang/Class;Ljava/lang/Object;)Ljava/lang/Object;",
+            false);
+    Object constantDynamic = 0;
+    for (int i = 0; i < depth; i++) {
+      constantDynamic =
+          new ConstantDynamic("const_" + i, "Ljava/lang/Object;", handle, constantDynamic);
+    }
+    // Add a static field containing this constant (initialized with a static initializer method).
+    classWriter.visitField(ACC_STATIC, "F", "Ljava/lang/Object;", null, null).visitEnd();
+    MethodVisitor methodVisitor =
+        classWriter.visitMethod(ACC_STATIC, "<clinit>", "()V", null, null);
+    methodVisitor.visitCode();
+    methodVisitor.visitLdcInsn(constantDynamic);
+    methodVisitor.visitFieldInsn(PUTSTATIC, name, "F", "Ljava/lang/Object;");
+    methodVisitor.visitInsn(RETURN);
+    methodVisitor.visitMaxs(1, 0);
+    methodVisitor.visitEnd();
+    ClassReader classReader = new ClassReader(classWriter.toByteArray());
+
+    Executable accept =
+        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10), 0);
+
+    if (depth < 128) {
+      assertDoesNotThrow(accept);
+    } else {
+      LimitExceededException e = assertThrows(LimitExceededException.class, accept);
+      assertEquals("Too many nested ConstantDynamic", e.getMessage());
+    }
+  }
+
+  @ParameterizedTest
+  @ValueSource(booleans = {false, true})
+  void testAccept_emptyVisitor_largeConstantDynamic(final boolean tooLarge) {
+    final String name = "LargeConstantDynamic";
+    ClassWriter classWriter = new ClassWriter(0);
+    classWriter.visit(V11, ACC_PUBLIC + ACC_SUPER, name, null, "java/lang/Object", null);
+    // Create a DAG of ConstantDynamic values with 12 levels, where each constant as two identical
+    // references to the next one. Viewed as a tree, this gives 2^12 - 1  = 4095 constants.
+    Handle handle =
+        new Handle(
+            H_INVOKESTATIC,
+            name,
+            "bootstrapMethod",
+            "(Ljava/lang/invoke/MethodHandles$Lookup;Ljava/lang/String;"
+                + "Ljava/lang/Class;Ljava/lang/Object;Ljava/lang/Object;)Ljava/lang/Object;",
+            false);
+    Object constantDynamic = 0;
+    for (int i = 0; i < 12; i++) {
+      // Two identical arguments referencing the previous constant (DAG).
+      constantDynamic =
+          new ConstantDynamic(
+              "const_" + i, "Ljava/lang/Object;", handle, constantDynamic, constantDynamic);
+    }
+    if (tooLarge) {
+      // Add one more constant, for a total of 4096 nodes.
+      constantDynamic =
+          new ConstantDynamic("const", "Ljava/lang/Object;", handle, constantDynamic, 0);
+    }
+    // Add a static field containing this constant (initialized with a static initializer method).
+    classWriter.visitField(ACC_STATIC, "F", "Ljava/lang/Object;", null, null).visitEnd();
+    MethodVisitor methodVisitor =
+        classWriter.visitMethod(ACC_STATIC, "<clinit>", "()V", null, null);
+    methodVisitor.visitCode();
+    methodVisitor.visitLdcInsn(constantDynamic);
+    methodVisitor.visitFieldInsn(PUTSTATIC, name, "F", "Ljava/lang/Object;");
+    methodVisitor.visitInsn(RETURN);
+    methodVisitor.visitMaxs(1, 0);
+    methodVisitor.visitEnd();
+    ClassReader classReader = new ClassReader(classWriter.toByteArray());
+
+    Executable accept =
+        () -> classReader.accept(new EmptyClassVisitor(/* latest */ Opcodes.ASM10), 0);
+
+    if (tooLarge) {
+      LimitExceededException e = assertThrows(LimitExceededException.class, accept);
+      assertEquals("Too many nested ConstantDynamic", e.getMessage());
+    } else {
+      assertDoesNotThrow(accept);
+    }
   }
 
   /** Tests the ClassReader accept method with a class whose content is invalid. */

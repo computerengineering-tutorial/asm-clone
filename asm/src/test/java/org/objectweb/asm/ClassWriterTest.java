@@ -371,6 +371,36 @@ class ClassWriterTest extends AsmTest {
   }
 
   @Test
+  void testToByteArray_methodCodeSizeTooLarge() {
+    ClassWriter classWriter = newEmptyClassWriter();
+    String methodName = "m";
+    String descriptor = "()V";
+    MethodVisitor methodVisitor =
+        classWriter.visitMethod(Opcodes.ACC_PUBLIC, methodName, descriptor, null, null);
+    methodVisitor.visitCode();
+    methodVisitor.visitInsn(Opcodes.NOP);
+    for (int i = 0; i <= 16384; i++) {
+      methodVisitor.visitInsn(Opcodes.NOP);
+      Label label = new Label();
+      methodVisitor.visitJumpInsn(Opcodes.GOTO, label);
+      methodVisitor.visitLabel(label);
+    }
+    methodVisitor.visitInsn(Opcodes.RETURN);
+    methodVisitor.visitMaxs(0, 1);
+    methodVisitor.visitEnd();
+    classWriter.visitEnd();
+
+    Executable toByteArray = classWriter::toByteArray;
+
+    MethodTooLargeException exception = assertThrows(MethodTooLargeException.class, toByteArray);
+    assertEquals(methodName, exception.getMethodName());
+    assertEquals("C", exception.getClassName());
+    assertEquals(descriptor, exception.getDescriptor());
+    assertEquals(65542, exception.getCodeSize());
+    assertEquals("Method too large: C.m ()V", exception.getMessage());
+  }
+
+  @Test
   void testToByteArray_largeSourceDebugExtension() {
     ClassWriter classWriter = newEmptyClassWriter();
     classWriter.visitSource("Test.java", new String(new char[100000]));
@@ -468,6 +498,31 @@ class ClassWriterTest extends AsmTest {
 
     // Check that the merged frame type is correctly computed.
     assertTrue(new ClassFile(classFile).toString().contains("[[[[[[[[Ljava/lang/Number;"));
+  }
+
+  @Test
+  void testToByteArray_computeFrames_sequentialConditionals() {
+    ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+    classWriter.visit(Opcodes.V1_7, Opcodes.ACC_PUBLIC, "A", null, "java/lang/Object", null);
+    MethodVisitor methodVisitor =
+        classWriter.visitMethod(Opcodes.ACC_STATIC, "m", "(I)V", null, null);
+    methodVisitor.visitCode();
+    for (int i = 1; i <= 300; ++i) {
+      Label label = new Label();
+      methodVisitor.visitVarInsn(Opcodes.ILOAD, 0);
+      methodVisitor.visitJumpInsn(Opcodes.IFNE, label);
+      methodVisitor.visitInsn(Opcodes.ICONST_0);
+      methodVisitor.visitVarInsn(Opcodes.ISTORE, i);
+      methodVisitor.visitLabel(label);
+    }
+    methodVisitor.visitInsn(Opcodes.RETURN);
+    methodVisitor.visitMaxs(0, 0);
+    methodVisitor.visitEnd();
+    classWriter.visitEnd();
+
+    Executable toByteArray = classWriter::toByteArray;
+
+    assertDoesNotThrow(toByteArray);
   }
 
   @Test
