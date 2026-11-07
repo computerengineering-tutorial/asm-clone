@@ -526,6 +526,36 @@ class ClassWriterTest extends AsmTest {
   }
 
   @Test
+  void testToByteArray_computeFrames_manyUnsetFields() {
+    final int numFields = 8000;
+    ClassWriter classWriter = new ClassWriter(ClassWriter.COMPUTE_FRAMES);
+    classWriter.visit(Opcodes.V28, Opcodes.ACC_PUBLIC, "A", null, "java/lang/Object", null);
+    for (int i = 0; i < numFields; ++i) {
+      classWriter.visitField(Opcodes.ACC_STRICT_INIT, "f" + i, "I", null, null).visitEnd();
+    }
+    MethodVisitor methodVisitor =
+        classWriter.visitMethod(Opcodes.ACC_PUBLIC, "<init>", "(I)V", null, null);
+    methodVisitor.visitCode();
+    for (int i = numFields - 1; i >= 0; --i) {
+      methodVisitor.visitVarInsn(Opcodes.ALOAD, 0);
+      methodVisitor.visitVarInsn(Opcodes.ILOAD, 1);
+      methodVisitor.visitFieldInsn(Opcodes.PUTFIELD, "A", "f" + i, "I");
+      Label label = new org.objectweb.asm.Label();
+      methodVisitor.visitJumpInsn(Opcodes.GOTO, label);
+      methodVisitor.visitLabel(label);
+    }
+    methodVisitor.visitVarInsn(Opcodes.ALOAD, 0);
+    methodVisitor.visitMethodInsn(
+        Opcodes.INVOKESPECIAL, "java/lang/Object", "<init>", "()V", false);
+    methodVisitor.visitInsn(Opcodes.RETURN);
+
+    Executable visitMaxs = () -> methodVisitor.visitMaxs(0, 0);
+
+    Exception exception = assertThrows(LimitExceededException.class, visitMaxs);
+    assertTrue(exception.getMessage().matches("Too many allocated bytes"));
+  }
+
+  @Test
   void testToByteArray_manyFramesWithForwardLabelReferences() {
     ClassWriter classWriter = new ClassWriter(0);
     classWriter.visit(Opcodes.V1_7, Opcodes.ACC_PUBLIC, "A", null, "java/lang/Object", null);

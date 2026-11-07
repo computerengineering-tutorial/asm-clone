@@ -82,6 +82,22 @@ final class ComputeLimits {
   }
 
   /**
+   * Creates a new long array if this does not exceed the memory limits.
+   *
+   * @param length the array length (number of elements).
+   * @return the newly created array.
+   * @throws LimitExceededException if the memory limit is exceeded.
+   */
+  long[] checkNewLongArray(final int length) {
+    int numBytes = ARRAY_HEADER_BYTES + length * 8;
+    if (numBytes < 0 || numBytes > remainingBytes) {
+      throw new LimitExceededException("Too many allocated bytes");
+    }
+    remainingBytes -= numBytes;
+    return new long[length];
+  }
+
+  /**
    * Checks if some operations can be done without exceeding the limit.
    *
    * @param numOperations the number of operations to perform.

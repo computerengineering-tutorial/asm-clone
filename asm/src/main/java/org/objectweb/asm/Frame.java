@@ -447,7 +447,7 @@ class Frame {
       } else {
         inputLocals[inputLocalIndex++] = UNINITIALIZED_THIS;
         if (unsetFields != null) {
-          unsetFields.initInputUnsetFields(symbolTable, null);
+          unsetFields.initInputUnsetFields(symbolTable, null, limits);
         }
       }
     }
@@ -512,7 +512,7 @@ class Frame {
     initializations = null;
     if (this.unsetFields != null) {
       if (unsetFields != null) {
-        this.unsetFields.initInputUnsetFields(symbolTable, unsetFields);
+        this.unsetFields.initInputUnsetFields(symbolTable, unsetFields, limits);
       } else {
         this.unsetFields.clearInputUnsetFields();
       }
@@ -1101,7 +1101,7 @@ class Frame {
             Symbol strictInitField =
                 symbolTable.getStrictInitField(argSymbol.name, argSymbol.value);
             if (strictInitField != null && argSymbol.owner.equals(symbolTable.getClassName())) {
-              unsetFields.addPutfieldInsn(strictInitField.index, abstractType1);
+              unsetFields.addPutfieldInsn(strictInitField.index, abstractType1, limits);
             }
           }
         }
@@ -1291,7 +1291,7 @@ class Frame {
       frameChanged |= merge(symbolTable, catchTypeIndex, dstFrame.inputStack, 0);
       numMerges += numLocal + 1;
       if (unsetFields != null) {
-        frameChanged |= unsetFields.merge(this, dstFrame.unsetFields, true);
+        frameChanged |= unsetFields.merge(this, dstFrame.unsetFields, true, limits);
       }
       limits.checkNewOperations(numMerges * NUM_OPERATIONS_PER_MERGE);
       return frameChanged;
@@ -1329,7 +1329,7 @@ class Frame {
     }
     numMerges += outputStackTop;
     if (unsetFields != null) {
-      frameChanged |= unsetFields.merge(this, dstFrame.unsetFields, false);
+      frameChanged |= unsetFields.merge(this, dstFrame.unsetFields, false, limits);
     }
     limits.checkNewOperations(numMerges * NUM_OPERATIONS_PER_MERGE);
     return frameChanged;
@@ -1640,11 +1640,13 @@ class Frame {
      * @param unsetFields the name and descriptor of the unset fields to add in the newly created
      *     {@link #inputUnsetFields}. If {@literal null}, all the fields from the strict init field
      *     table of <code>symbolTable</code> are added.
+     * @param limits the memory and time limits to compute the stack map frames.
      */
-    void initInputUnsetFields(final SymbolTable symbolTable, final String[] unsetFields) {
+    void initInputUnsetFields(
+        final SymbolTable symbolTable, final String[] unsetFields, final ComputeLimits limits) {
       int strictInitFieldCount = symbolTable.getStrictInitFieldCount();
       int len = (strictInitFieldCount + 63) / 64;
-      inputUnsetFields = new long[len];
+      inputUnsetFields = limits.checkNewLongArray(len);
       if (unsetFields == null) {
         for (int i = 0; i < len; ++i) {
           if (strictInitFieldCount >= 64) {
@@ -1654,6 +1656,7 @@ class Frame {
             inputUnsetFields[i] = (1L << strictInitFieldCount) - 1;
           }
         }
+        limits.checkNewOperations(len);
       } else {
         for (int i = 0, n = unsetFields.length; i < n; i += 2) {
           int index = symbolTable.getStrictInitField(unsetFields[i], unsetFields[i + 1]).index;
@@ -1661,6 +1664,7 @@ class Frame {
           int bit = index % 64;
           inputUnsetFields[slot] |= (1L << bit);
         }
+        limits.checkNewOperations(unsetFields.length * 2);
       }
     }
 
@@ -1679,13 +1683,15 @@ class Frame {
      *     SymbolTable}) of the field set by the putfield instruction.
      * @param targetAbstractType the abstract type corresponding to the target of the putfield
      *     instruction.
+     * @param limits the memory and time limits to compute the stack map frames.
      */
-    void addPutfieldInsn(final int strictInitFieldIndex, final int targetAbstractType) {
+    void addPutfieldInsn(
+        final int strictInitFieldIndex, final int targetAbstractType, final ComputeLimits limits) {
       if (putfieldInsns == null) {
-        putfieldInsns = new int[8];
+        putfieldInsns = limits.checkNewIntArray(8);
       }
       if (2 * putfieldCount == putfieldInsns.length) {
-        int[] newPutfieldInsns = new int[4 * putfieldCount];
+        int[] newPutfieldInsns = limits.checkNewIntArray(4 * putfieldCount);
         System.arraycopy(putfieldInsns, 0, newPutfieldInsns, 0, 2 * putfieldCount);
         putfieldInsns = newPutfieldInsns;
       }
@@ -1746,10 +1752,15 @@ class Frame {
      *     corresponding to <code>owner</code>.
      * @param dstHandler whether the owner frame of <code>dstUnsetFields</code> corresponds to an
      *     exception handler basic block.
+     * @param limits the memory and time limits to compute the stack map frames.
      * @return {@literal true} if the input unset fields of <code>dstUnsetFields</code> have been
      *     changed by this operation.
      */
-    boolean merge(final Frame owner, final UnsetFields dstUnsetFields, final boolean dstHandler) {
+    boolean merge(
+        final Frame owner,
+        final UnsetFields dstUnsetFields,
+        final boolean dstHandler,
+        final ComputeLimits limits) {
       if (isErroneous || dstHandler) {
         if (dstUnsetFields.isErroneous) {
           return false;
@@ -1765,7 +1776,7 @@ class Frame {
       // whose concrete target type is UNINITIALIZED_THIS.
       int len = inputUnsetFields.length;
       if (outputUnsetFields == null) {
-        outputUnsetFields = new long[len];
+        outputUnsetFields = limits.checkNewLongArray(len);
         System.arraycopy(inputUnsetFields, 0, outputUnsetFields, 0, len);
       }
       for (int i = putfieldCount - 1; i >= 0; i--) {
@@ -1781,7 +1792,7 @@ class Frame {
       // Add the unset fields at the end of the basic block corresponding to 'owner' to the unset
       // fields at the beginning of the basic block corresponding to the owner of dstUnsetFields.
       if (dstUnsetFields.inputUnsetFields == null) {
-        dstUnsetFields.inputUnsetFields = new long[len];
+        dstUnsetFields.inputUnsetFields = limits.checkNewLongArray(len);
       }
       boolean changed = false;
       for (int i = len - 1; i >= 0; i--) {
@@ -1792,6 +1803,7 @@ class Frame {
           changed = true;
         }
       }
+      limits.checkNewOperations(5 + (putfieldCount + len) * 3);
       return changed;
     }
   }
